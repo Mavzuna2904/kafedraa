@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISFT — Kafedra Smart-Murojaat Paneli</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #182032;
+      --muted: #64708a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-card .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr) auto;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .b-high { background: var(--err-bg); color: var(--err-text); }
+    .b-mid  { background: var(--warn-bg); color: var(--warn-text); }
+    .b-low  { background: var(--ok-bg); color: var(--ok-text); }
+    .b-info { background: var(--info-bg); color: var(--info-text); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ISFT — Kafedra Smart-Murojaat Paneli</h1>
+        <p>Murojaatlar tahlili (Yo‘nalish, Hissiyot, Muhimlik) va holatni boshqarish</p>
+      </div>
+      <div>
+        <button class="btn btn-primary" onclick="loadAppeals()">Yangilash</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="label">Jami murojaatlar</div>
+        <div class="value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Yuqori muhimlik</div>
+        <div class="value" id="statHigh">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Salbiy hissiyot</div>
+        <div class="value" id="statNeg">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Yangi / Jarayonda</div>
+        <div class="value" id="statOpen">0</div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <input id="searchInput" type="text" placeholder="ID, guruh, matn yoki izoh bo'yicha qidirish..." oninput="renderTable()" />
+      <select id="yonalishFilter" onchange="renderTable()">
+        <option value="">Barcha yo'nalishlar</option>
+        <option value="O'quv jarayoni va jadval">O'quv jarayoni va jadval</option>
+        <option value="Imtihon va baholash">Imtihon va baholash</option>
+        <option value="Amaliyot, kurs ishi va BMI">Amaliyot, kurs ishi va BMI</option>
+        <option value="Ma'lumotnoma va hujjatlar">Ma'lumotnoma va hujjatlar</option>
+        <option value="Shikoyat va takliflar">Shikoyat va takliflar</option>
+      </select>
+      <select id="muhimlikFilter" onchange="renderTable()">
+        <option value="">Barcha muhimliklar</option>
+        <option value="Yuqori">Yuqori</option>
+        <option value="O'rta">O'rta</option>
+        <option value="Past">Past</option>
+      </select>
+      <select id="kategoriyaFilter" onchange="renderTable()">
+        <option value="">Barcha kategoriyalar</option>
+        <option value="Shikoyat">Shikoyat</option>
+        <option value="Taklif">Taklif</option>
+        <option value="Bildirgi">Bildirgi</option>
+        <option value="Umumiy">Umumiy</option>
+      </select>
+      <button class="btn btn-secondary" onclick="resetFilters()">Tozalash</button>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Guruh</th>
+            <th>Kategoriya / Yo'nalish</th>
+            <th>Hissiyot / Muhimlik</th>
+            <th>Mas'ul</th>
+            <th>Murojaat (DES)</th>
+            <th>Holat va Izoh</th>
+            <th>Amal</th>
+          </tr>
+        </thead>
+        <tbody id="appealsBody">
+          <tr><td colspan="8">Ma'lumotlar yuklanmoqda...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="status-msg" id="statusMsg">Holat: kutilmoqda...</div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbwgKcESz54wCOhEdVXBEg6b3kTfFe4g_a6-BzuXxBYYHeF0ZjkDzdT0gfiiPdpl8zoS/exec";
+
+    let allItems = [];
+
+    function extractList(data) {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === "object") {
+        for (const k of ["items", "data", "murojaatlar", "records", "rows"]) {
+          if (Array.isArray(data[k])) return data[k];
+        }
+      }
+      return [];
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
+    function muhimlikBadge(m) {
+      const val = String(m || "Past");
+      if (val.toLowerCase().includes("yuqori")) return `<span class="badge b-high">${esc(val)}</span>`;
+      if (val.toLowerCase().includes("o'rta") || val.toLowerCase().includes("orta")) return `<span class="badge b-mid">${esc(val)}</span>`;
+      return `<span class="badge b-low">${esc(val)}</span>`;
+    }
+
+    function updateStats(items) {
+      document.getElementById("statTotal").textContent = items.length;
+      document.getElementById("statHigh").textContent = items.filter(
+        (x) => String(x.muhimlik || "").toLowerCase().includes("yuqori")
+      ).length;
+      document.getElementById("statNeg").textContent = items.filter(
+        (x) => String(x.hissiyot || "").toLowerCase().includes("salbiy")
+      ).length;
+      document.getElementById("statOpen").textContent = items.filter((x) => {
+        const h = String(x.holat || "Yangi").toLowerCase();
+        return !h.includes("hal") && !h.includes("rad") && !h.includes("yakun");
+      }).length;
+    }
+
+    async function loadAppeals() {
+      const statusEl = document.getElementById("statusMsg");
+      const tbody = document.getElementById("appealsBody");
+      statusEl.textContent = "Baza bilan bog'lanilmoqda...";
+      tbody.innerHTML = `<tr><td colspan="8">Ma'lumotlar yuklanmoqda...</td></tr>`;
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store" });
+        const rawText = await res.text();
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 160)}`);
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          throw new Error(`JSON emas: ${rawText.slice(0, 160)}`);
+        }
+
+        allItems = extractList(parsed);
+        updateStats(allItems);
+        renderTable();
+        statusEl.textContent = `Jami ${allItems.length} ta murojaat yuklandi.`;
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="8">Ma'lumotlarni yuklashda xatolik yuz berdi.</td></tr>`;
+        statusEl.textContent = `Xatolik: ${err.message || err}`;
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("yonalishFilter").value = "";
+      document.getElementById("muhimlikFilter").value = "";
+      document.getElementById("kategoriyaFilter").value = "";
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const yon = document.getElementById("yonalishFilter").value;
+      const muh = document.getElementById("muhimlikFilter").value;
+      const kat = document.getElementById("kategoriyaFilter").value;
+
+      const filtered = allItems.filter((row, idx) => {
+        row._idx = idx;
+        if (yon && String(row.yonalish || "") !== yon) return false;
+        if (muh && String(row.muhimlik || "") !== muh) return false;
+        if (kat && String(row.kategoriya || "Umumiy") !== kat) return false;
+        if (q) {
+          const blob = [
+            row.id,
+            row.guruh,
+            row.yonalish,
+            row.kategoriya,
+            row.matn,
+            row.izoh,
+            row.javob_loyihasi,
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("appealsBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8">Mos murojaat topilmadi.</td></tr>`;
+        return;
+      }
+
+      const statuses = ["Yangi", "Ko'rib chiqilmoqda", "Hal qilindi", "Rad etildi"];
+
+      tbody.innerHTML = filtered
+        .map((row) => {
+          const id = esc(row.id || `MR-${row._idx + 1}`);
+          const currentStatus = String(row.holat || "Yangi");
+          const currentComment = String(row.izoh || row.javob_loyihasi || "");
+
+          const optionsHtml = statuses
+            .map((st) => {
+              const sel = currentStatus.toLowerCase().includes(st.toLowerCase().split(" ")[0])
+                ? "selected"
+                : "";
+              return `<option value="${esc(st)}" ${sel}>${esc(st)}</option>`;
+            })
+            .join("");
+
+          return `
+            <tr>
+              <td><strong>${id}</strong></td>
+              <td>${esc(row.guruh || "-")}</td>
+              <td>
+                <span class="badge b-info">${esc(row.kategoriya || "Umumiy")}</span>
+                <div style="margin-top:6px;">${esc(row.yonalish || "-")}</div>
+              </td>
+              <td>
+                <div>Hissiyot: <strong>${esc(row.hissiyot || "-")}</strong></div>
+                <div style="margin-top:6px;">${muhimlikBadge(row.muhimlik)}</div>
+              </td>
+              <td>${esc(row.masul || "-")}</td>
+              <td class="mono">${esc(row.matn || "")}</td>
+              <td style="min-width:220px;">
+                <select id="st-${row._idx}" style="margin-bottom:6px;">${optionsHtml}</select>
+                <textarea id="cm-${row._idx}" rows="2" placeholder="Izoh yoki javob matni...">${esc(currentComment)}</textarea>
+              </td>
+              <td>
+                <button class="btn btn-primary" onclick="saveRow(${row._idx})">Saqlash</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function saveRow(idx) {
+      const row = allItems[idx];
+      if (!row) return;
+
+      const holat = document.getElementById(`st-${idx}`).value;
+      const izoh = document.getElementById(`cm-${idx}`).value.trim();
+      const statusEl = document.getElementById("statusMsg");
+
+      const payload = {
+        action: "update",
+        id: row.id || "",
+        chat_id: row.chat_id || "",
+        holat,
+        izoh,
+        javob_loyihasi: izoh,
+      };
+
+      statusEl.textContent = `${row.id || "Murojaat"} holati saqlanmoqda...`;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        row.holat = holat;
+        row.izoh = izoh;
+        row.javob_loyihasi = izoh;
+        updateStats(allItems);
+        statusEl.textContent = `${row.id || "Murojaat"} yangilandi (${holat}).`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = `Saqlashda xatolik: ${err.message || err}`;
+      }
+    }
+
+    loadAppeals();
+  </script>
+</body>
+</html>
